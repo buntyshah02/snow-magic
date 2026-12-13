@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Snow Code</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Avenir Next", "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: linear-gradient(160deg, #0b1d4a 0%, #1d4f91 60%, #3a7bc8 100%);
+    color: #fff; -webkit-user-select: none; user-select: none;
+  }
+  button { font-family: inherit; cursor: pointer; border: 0; }
+  .hidden { display: none !important; }
+  .screen { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+  /* ---------- Home ---------- */
+  #home, #map { padding: 24px 18px 40px; text-align: center; }
+  h1 { font-size: 46px; margin: 8px 0 2px; letter-spacing: 1px; text-shadow: 0 4px 0 #0a1535; }
+  .sub { font-size: 19px; opacity: .9; margin: 0 0 18px; }
+  .card { background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.25); border-radius: 22px;
+          padding: 16px; max-width: 640px; margin: 0 auto 16px; }
+  .big { font-size: 22px; font-weight: 700; padding: 14px 26px; border-radius: 18px; color: #fff;
+         background: #2bb673; box-shadow: 0 5px 0 #17824f; }
+  .big:active { transform: translateY(3px); box-shadow: 0 2px 0 #17824f; }
+  .big.blue { background: #3d8bfd; box-shadow: 0 5px 0 #2160c0; }
+  .pill { font-size: 16px; font-weight: 700; padding: 9px 15px; border-radius: 999px; color: #fff;
+          background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.3); }
+  .pill.on { background: #ffd23f; color: #3a2a00; border-color: #ffd23f; }
+  #sensorMsg { font-size: 18px; margin-bottom: 10px; }
+  .help { font-size: 15px; opacity: .92; margin-top: 10px; line-height: 1.4; }
+  .tracks { display: flex; flex-wrap: wrap; justify-content: center; margin: 0 -8px; }
+  .track { width: 280px; margin: 8px; padding: 20px 16px; border-radius: 24px; color: #222; text-align: center;
+           background: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .track:active { transform: translateY(3px); }
+  .track .emo { font-size: 56px; }
+  .track b { display: block; font-size: 26px; margin: 4px 0; }
+  .track span { font-size: 16px; color: #555; }
+  .track .stars { margin-top: 8px; font-size: 18px; color: #c48a00; font-weight: 700; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; }
+  .row > * { margin: 5px; }
+  .tiny { font-size: 14px; opacity: .8; max-width: 620px; margin: 12px auto 0; line-height: 1.4; }
+
+  /* ---------- Mission map ---------- */
+  #map h2 { font-size: 34px; margin: 6px 0 14px; }
+  .tiles { display: flex; flex-wrap: wrap; justify-content: center; max-width: 900px; margin: 0 auto; }
+  .tile { width: 150px; min-height: 150px; margin: 7px; border-radius: 20px; background: #fff; color: #222;
+          padding: 10px 8px; box-shadow: 0 5px 0 rgba(0,0,0,.25); position: relative; }
+  .tile:active { transform: translateY(3px); }
+  .tile .n { font-size: 15px; color: #888; font-weight: 700; }
+  .tile .e { font-size: 40px; line-height: 1.2; }
+  .tile .t { font-size: 17px; font-weight: 800; line-height: 1.15; }
+  .tile .c { font-size: 13px; color: #fff; display: inline-block; border-radius: 99px; padding: 2px 9px; margin-top: 6px; }
+  .tile .done { position: absolute; top: 6px; right: 8px; font-size: 24px; }
+  .tile.locked { opacity: .45; }
+  .tile.free { background: #ffd23f; }
+
+  /* ---------- Coding screen ---------- */
+  #code { display: flex; flex-direction: column; overflow: hidden; }
+  #bar { display: flex; align-items: center; padding: 8px 10px; background: rgba(5,15,45,.55); flex: 0 0 auto; }
+  #bar .grow { flex: 1; min-width: 0; font-size: 20px; font-weight: 800; padding: 0 10px;
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #bar button { margin-left: 6px; }
+  #runBtn { background: #2bb673; box-shadow: 0 4px 0 #17824f; font-size: 20px; padding: 10px 20px; }
+  #stopBtn { background: #e5484d; box-shadow: 0 4px 0 #a92a2e; font-size: 20px; padding: 10px 16px; }
+  #runBtn, #stopBtn { color: #fff; border-radius: 14px; font-weight: 800; }
+  #runBtn.running { animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { filter: brightness(1.25); } }
+  #main { flex: 1; display: flex; min-height: 0; }
+  #side { width: 330px; flex: 0 0 auto; display: flex; flex-direction: column; padding: 10px; overflow-y: auto;
+          -webkit-overflow-scrolling: touch; }
+  #blockly { flex: 1; min-width: 0; position: relative; }
+  #mission { background: #fff; color: #222; border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; }
+  #mission .head { display: flex; align-items: center; }
+  #mTitle { font-size: 20px; font-weight: 800; flex: 1; }
+  #mText { font-size: 17px; line-height: 1.35; margin-top: 6px; }
+  #mIdea { font-size: 15px; background: #fff6d6; border-radius: 12px; padding: 8px 10px; margin-top: 8px; line-height: 1.3; }
+  #mHint { font-size: 15px; background: #e8f1ff; border-radius: 12px; padding: 8px 10px; margin-top: 8px; }
+  .iconbtn { background: #eef2f7; border-radius: 12px; font-size: 20px; padding: 6px 10px; margin-left: 6px; }
+  #status { font-size: 16px; font-weight: 700; text-align: center; padding: 8px; border-radius: 12px;
+            background: rgba(0,0,0,.25); margin-bottom: 10px; min-height: 38px; }
+  #status.ok { background: #2bb673; } #status.err { background: #e5484d; }
+
+  /* virtual sensor */
+  #stage { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .pad { display: flex; align-items: center; justify-content: center; }
+  .arrow { font-size: 24px; width: 54px; height: 54px; border-radius: 16px; color: #fff; background: rgba(255,255,255,.2);
+           border: 2px solid rgba(255,255,255,.35); margin: 4px; }
+  .arrow:active, .arrow.press { background: #ffd23f; color: #3a2a00; }
+  #vs { width: 180px; height: 180px; border-radius: 34px; background: radial-gradient(circle at 40% 30%, #2b2f3a, #101218);
+        position: relative; box-shadow: 0 8px 0 rgba(0,0,0,.35), inset 0 0 0 4px #3c4252; touch-action: none; margin: 4px; }
+  .led { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: #2a2d36;
+         box-shadow: inset 0 0 0 2px #3a3e4a; transition: background .08s, box-shadow .08s; }
+  .led.c { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+  .glow { position: absolute; pointer-events: none; opacity: 0; border-radius: 34px; }
+  #handBtn { width: auto; padding: 0 14px; font-size: 18px; }
+  #bubble { position: absolute; top: -6px; left: 50%; transform: translate(-50%, -100%); background: #fff; color: #222;
+            font-size: 20px; font-weight: 800; padding: 8px 14px; border-radius: 16px; white-space: nowrap; z-index: 5;
+            max-width: 300px; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  .stagehelp { font-size: 13px; opacity: .8; text-align: center; margin-top: 4px; }
+
+  /* modal */
+  .modalwrap { position: absolute; inset: 0; background: rgba(0,10,30,.6); display: flex; align-items: center;
+               justify-content: center; z-index: 50; padding: 16px; }
+  .modal { background: #fff; color: #222; border-radius: 26px; padding: 22px; max-width: 520px; width: 100%;
+           text-align: center; max-height: 90%; overflow-y: auto; }
+  .modal h2 { margin: 0 0 8px; font-size: 30px; }
+  .modal p { font-size: 18px; line-height: 1.4; }
+  .modal .star { font-size: 80px; animation: pop .6s ease-out; }
+  @keyframes pop { 0% { transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+  #codeView { text-align: left; background: #0f172a; color: #cde3ff; font-size: 14px; padding: 12px; border-radius: 12px;
+              white-space: pre; overflow: auto; max-height: 50vh; font-family: ui-monospace, Menlo, monospace;
+              -webkit-user-select: text; user-select: text; }
+  .bars { display: flex; justify-content: center; align-items: flex-end; height: 120px; margin: 10px 0; }
+  .bars div { width: 46px; margin: 0 6px; background: #3d8bfd; border-radius: 8px 8px 0 0; position: relative; }
+  .bars div span { position: absolute; bottom: -22px; left: 0; right: 0; font-size: 13px; color: #555; }
+  label.chk { display: block; font-size: 18px; margin: 8px 0; }
+  label.chk input { width: 22px; height: 22px; vertical-align: middle; }
+
+  /* Blockly tweaks */
+  .blocklyToolboxDiv, .blocklyFlyoutBackground { }
+  .blocklyMainBackground { fill: #f4f8ff !important; }
+
+  @media (max-width: 760px) {
+    #main { flex-direction: column; }
+    #side { width: auto; flex: 0 0 auto; max-height: 46%; padding: 6px 8px; }
+    #stage { flex-direction: row; justify-content: center; align-items: center; flex-wrap: wrap; }
+    #stage .pad { display: contents; }
+    #handBtn { padding: 0; width: 40px; } .hl { display: none; }
+    #vs { width: 120px; height: 120px; border-radius: 24px; }
+    .led { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
+    .led.c { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+    .arrow { width: 40px; height: 40px; font-size: 18px; margin: 3px; }
+    #bar .grow { font-size: 16px; }
+    #runBtn, #stopBtn { font-size: 17px; padding: 8px 12px; }
+    #mText { font-size: 15px; }
+    h1 { font-size: 36px; }
+    .stagehelp { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======== HOME ======== -->
+<div id="home" class="screen">
+  <h1>❄️ Snow Code ❄️</h1>
+  <p class="sub">Snap code blocks together to make the magic sensor light up!</p>
+
+  <div class="card">
+    <div id="sensorMsg">🔌 Sensor not connected</div>
+    <button id="connectBtn" class="big blue">🔗 Connect sensor</button>
+    <div id="btHelp" class="help"></div>
+  </div>
+
+  <div class="tracks">
+    <button class="track" data-track="little">
+      <div class="emo">🐣</div><b>Little Coder</b><span>Ages 5–6 · big blocks, read aloud</span>
+      <div class="stars" id="starsLittle"></div>
+    </button>
+    <button class="track" data-track="big">
+      <div class="emo">🚀</div><b>Big Coder</b><span>Ages 7+ · loops, if/else, variables</span>
+      <div class="stars" id="starsBig"></div>
+    </button>
+  </div>
+
+  <div class="row" style="margin-top:10px">
+    <button id="soundBtn" class="pill">🔊 Sound on</button>
+    <button id="settingsBtn" class="pill">🛠 Sensor check</button>
+  </div>
+  <p class="tiny">No sensor nearby? You can still code. Use the arrow and ✋ buttons beside the on-screen sensor.</p>
+</div>
+
+<!-- ======== MISSION MAP ======== -->
+<div id="map" class="screen hidden">
+  <div class="row" style="justify-content:space-between;max-width:900px;margin:0 auto">
+    <button class="pill" id="mapBack">⟵ Home</button>
+    <span class="pill" id="mapStars">⭐ 0</span>
+  </div>
+  <h2 id="mapTitle">Missions</h2>
+  <div class="tiles" id="tiles"></div>
+</div>
+
+<!-- ======== CODING ======== -->
+<div id="code" class="screen hidden">
+  <div id="bar">
+    <button class="pill" id="codeBack">⟵</button>
+    <div class="grow" id="barTitle">Mission</div>
+    <button class="pill" id="slowBtn" title="Slow motion: watch each block run">🐢</button>
+    <button class="pill" id="showCodeBtn" title="See the real code">&lt;/&gt;</button>
+    <button id="stopBtn">■</button>
+    <button id="runBtn">▶ Run</button>
+  </div>
+  <div id="main">
+    <div id="side">
+      <div id="mission">
+        <div class="head">
+          <div id="mTitle"></div>
+          <button class="iconbtn" id="readBtn" title="Read it to me">🔈</button>
+          <button class="iconbtn" id="hintBtn" title="Hint">💡</button>
+        </div>
+        <div id="mText"></div>
+        <div id="mIdea" class="hidden"></div>
+        <div id="mHint" class="hidden"></div>
+      </div>
+      <div id="status">Press ▶ Run to start your code</div>
+      <div id="stage">
+        <div id="bubble" class="hidden"></div>
+        <div class="pad"><button class="arrow" data-swipe="UP">⬆</button></div>
+        <div class="pad">
+          <button class="arrow" data-swipe="LEFT">⬅</button>
+          <div id="vs"></div>
+          <button class="arrow" data-swipe="RIGHT">➡</button>
+        </div>
+        <div class="pad">
+          <button class="arrow" data-swipe="DOWN">⬇</button>
+          <button class="arrow" id="handBtn">✋<span class="hl"> hold</span></button>
+        </div>
+        <div class="stagehelp">Arrows = swipe · ✋ = hand close · or drag a finger across the sensor</div>
+      </div>
+    </div>
+    <div id="blockly"></div>
+  </div>
+</div>
+
+<!-- ======== MODALS ======== -->
+<div id="modal" class="modalwrap hidden"><div class="modal" id="modalBox"></div></div>
+
+<script src="lib/blockly_compressed.js"></script>
+<script src="lib/blocks_compressed.js"></script>
+<script src="lib/javascript_compressed.js"></script>
+<script src="lib/blockly_en.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
